@@ -11,6 +11,17 @@ public class OrganizadorCatalogo {
         if (catalogo == null) {
             return;
         }
+        for (int i = 0; i < catalogo.length - 1; i++) {
+            int posMenor = i;
+            for (int j = i + 1; j < catalogo.length; j++) {
+                if (catalogo[j].compareTo(catalogo[posMenor]) < 0) {
+                    posMenor = j;
+                }
+            }
+            LoteProducto temporal = catalogo[i];
+            catalogo[i] = catalogo[posMenor];
+            catalogo[posMenor] = temporal;
+        }
     }
 
     /**
