@@ -34,6 +34,21 @@ public class OrganizadorCatalogo {
         if (catalogoOrdenado == null) {
             return -1;
         }
+        int inicio = 0;
+        int fin = catalogoOrdenado.length - 1;
+        while (inicio <= fin) {
+            int medio = inicio + (fin - inicio) / 2;
+            int codigoMedio = catalogoOrdenado[medio].getCodigo();
+            if (codigoMedio == codigoBuscado) {
+                return medio;
+            }
+            if (codigoMedio < codigoBuscado) {
+                inicio = medio + 1;
+            } else {
+                fin = medio - 1;
+            }
+        }
         return -1;
     }
+
 }
