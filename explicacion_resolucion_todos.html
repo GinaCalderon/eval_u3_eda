@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explicación de resolución: TODO 1 y TODO 2</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f4f8;
+      --text: #1e293b;
+      --text-muted: #475569;
+      --border: #d8e1eb;
+      --accent: #1d4ed8;
+      --accent-soft: #e0ecff;
+      --sorted-bg: #dcfce7;
+      --sorted-text: #166534;
+      --sorted-border: #86efac;
+      --swap-bg: #fef3c7;
+      --swap-text: #92400e;
+      --swap-border: #fcd34d;
+      --self-swap-bg: #f1f5f9;
+      --self-swap-text: #475569;
+      --self-swap-border: #cbd5e1;
+      --mid-bg: #dbeafe;
+      --mid-text: #1e40af;
+      --mid-border: #60a5fa;
+      --found-bg: #bbf7d0;
+      --found-text: #14532d;
+      --found-border: #22c55e;
+      --discard-bg: #f1f5f9;
+      --discard-text: #94a3b8;
+      --notfound-bg: #fee2e2;
+      --notfound-text: #991b1b;
+      --notfound-border: #fca5a5;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3.5rem;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #ffffff;
+      padding: 2rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 1.75rem;
+    }
+
+    header.hero .eyebrow {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.85;
+      margin: 0 0 0.4rem;
+    }
+
+    header.hero h1 {
+      margin: 0 0 0.6rem;
+      font-size: 1.9rem;
+      line-height: 1.25;
+    }
+
+    header.hero p {
+      margin: 0;
+      max-width: 72ch;
+      opacity: 0.94;
+      font-size: 1rem;
+    }
+
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1.25rem;
+    }
+
+    .quick-nav a {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      transition: background 0.15s ease;
+    }
+
+    .quick-nav a:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.6rem 1.75rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 0.9rem;
+      font-size: 1.4rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      border-bottom: 2px solid var(--surface-alt);
+      padding-bottom: 0.55rem;
+    }
+
+    h3 {
+      margin: 1.4rem 0 0.6rem;
+      font-size: 1.08rem;
+      color: #1e293b;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
+      margin-top: 1rem;
+    }
+
+    .mini-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+
+    .mini-card .label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .mini-card .value {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 0.2rem;
+    }
+
+    code {
+      font-family: Consolas, "Cascadia Code", "Courier New", monospace;
+      font-size: 0.9em;
+      background: var(--surface-alt);
+      color: #0f172a;
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+      border: 1px solid #e2e8f0;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 1rem 1.15rem;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: Consolas, "Cascadia Code", "Courier New", monospace;
+      font-size: 0.87rem;
+      line-height: 1.55;
+      margin: 0.75rem 0 1rem;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+    }
+
+    .steps-list {
+      margin: 0.6rem 0 1rem;
+      padding-left: 1.25rem;
+    }
+
+    .steps-list li {
+      margin-bottom: 0.5rem;
+    }
+
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid var(--accent);
+      padding: 0.85rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+      font-size: 0.94rem;
+    }
+
+    .callout strong {
+      color: #1e3a8a;
+    }
+
+    .callout-warn {
+      background: #fffbeb;
+      border-left-color: #d97706;
+    }
+
+    .callout-warn strong {
+      color: #92400e;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin: 0.75rem 0 1rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      display: inline-block;
+    }
+
+    .swatch.sorted { background: var(--sorted-bg); border-color: var(--sorted-border); }
+    .swatch.swap { background: var(--swap-bg); border-color: var(--swap-border); }
+    .swatch.self { background: var(--self-swap-bg); border-color: var(--self-swap-border); }
+    .swatch.mid { background: var(--mid-bg); border-color: var(--mid-border); }
+    .swatch.found { background: var(--found-bg); border-color: var(--found-border); }
+    .swatch.discard { background: var(--discard-bg); border-color: #cbd5e1; }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.8rem 0 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fafcff;
+    }
+
+    .array-row {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .cell {
+      min-width: 46px;
+      text-align: center;
+      padding: 0.25rem 0.35rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-family: Consolas, "Cascadia Code", monospace;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .cell .idx {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1;
+      margin-bottom: 0.15rem;
+    }
+
+    .cell.sorted {
+      background: var(--sorted-bg);
+      color: var(--sorted-text);
+      border-color: var(--sorted-border);
+    }
+
+    .cell.swapped {
+      background: var(--swap-bg);
+      color: var(--swap-text);
+      border-color: var(--swap-border);
+      box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.25);
+    }
+
+    .cell.self-swapped {
+      background: var(--self-swap-bg);
+      color: var(--self-swap-text);
+      border-color: var(--self-swap-border);
+    }
+
+    .cell.mid {
+      background: var(--mid-bg);
+      color: var(--mid-text);
+      border-color: var(--mid-border);
+    }
+
+    .cell.found {
+      background: var(--found-bg);
+      color: var(--found-text);
+      border-color: var(--found-border);
+    }
+
+    .cell.discard {
+      background: var(--discard-bg);
+      color: var(--discard-text);
+      border-color: #e2e8f0;
+      text-decoration: line-through;
+    }
+
+    .tag-swap {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      background: var(--swap-bg);
+      color: var(--swap-text);
+      border: 1px solid var(--swap-border);
+      margin-bottom: 0.2rem;
+    }
+
+    .tag-self {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      background: var(--self-swap-bg);
+      color: var(--self-swap-text);
+      border: 1px solid var(--self-swap-border);
+      margin-bottom: 0.2rem;
+    }
+
+    .tag-found {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      background: var(--found-bg);
+      color: var(--found-text);
+      border: 1px solid var(--found-border);
+    }
+
+    .tag-miss {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      background: var(--notfound-bg);
+      color: var(--notfound-text);
+      border: 1px solid var(--notfound-border);
+    }
+
+    .console-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-family: Consolas, "Cascadia Code", monospace;
+      font-size: 0.8rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 10px 10px 0 0;
+      margin-top: 0.75rem;
+    }
+
+    .console-body {
+      margin-top: 0;
+      border-radius: 0 0 10px 10px;
+      border-top: 1px solid #334155;
+    }
+
+    .small-note {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 2rem;
+    }
+
+    @media (max-width: 720px) {
+      .container {
+        padding: 1rem 0.75rem 2.5rem;
+      }
+
+      section.card {
+        padding: 1.15rem 1rem;
+      }
+
+      header.hero {
+        padding: 1.4rem 1.15rem;
+      }
+
+      header.hero h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <p class="eyebrow">Evaluación Unidad 3 · Estructuras de Datos y Algoritmos</p>
+      <h1>Explicación de la resolución: TODO 1 y TODO 2</h1>
+      <p>
+        Recorrido guiado del código implementado en <code>src/OrganizadorCatalogo.java</code> y
+        probado desde <code>src/AppEvaluacionEdaU3.java</code>: ordenamiento ascendente con
+        <strong>Selection Sort</strong> y búsqueda eficiente con <strong>Búsqueda Binaria</strong>.
+      </p>
+      <nav class="quick-nav" aria-label="Secciones">
+        <a href="#contexto">Datos iniciales</a>
+        <a href="#todo1">TODO 1: Selection Sort</a>
+        <a href="#todo2">TODO 2: Búsqueda Binaria</a>
+        <a href="#complejidad">Complejidad</a>
+        <a href="#consola">Salida en consola</a>
+      </nav>
+    </header>
+
+    <section id="contexto" class="card">
+      <h2>Contexto del programa</h2>
+      <p>
+        El programa principal (<code>AppEvaluacionEdaU3.java</code>) crea un arreglo de <strong>7 objetos</strong>
+        <code>LoteProducto</code>. Cada lote guarda un <code>codigo</code> numérico entero, un <code>nombre</code> y un
+        <code>stock</code>. Además, <code>LoteProducto</code> implementa <code>Comparable&lt;LoteProducto&gt;</code>
+        comparando únicamente por <code>codigo</code> mediante <code>Integer.compare(this.codigo, otro.codigo)</code>.
+      </p>
+
+      <div class="summary-grid">
+        <div class="mini-card">
+          <div class="label">Clase con la lógica</div>
+          <div class="value"><code>OrganizadorCatalogo</code></div>
+        </div>
+        <div class="mini-card">
+          <div class="label">Tamaño del catálogo (n)</div>
+          <div class="value">7 lotes (índices 0 a 6)</div>
+        </div>
+        <div class="mini-card">
+          <div class="label">TODO 1 (Ordenamiento)</div>
+          <div class="value">Selection Sort ascendente</div>
+        </div>
+        <div class="mini-card">
+          <div class="label">TODO 2 (Búsqueda)</div>
+          <div class="value">Búsqueda binaria iterativa</div>
+        </div>
+      </div>
+
+      <h3>Arreglo inicial de códigos en <code>AppEvaluacionEdaU3.java</code></h3>
+      <div class="array-row" aria-label="Arreglo inicial">
+        <div class="cell"><span class="idx">0</span>420</div>
+        <div class="cell"><span class="idx">1</span>115</div>
+        <div class="cell"><span class="idx">2</span>780</div>
+        <div class="cell"><span class="idx">3</span>230</div>
+        <div class="cell"><span class="idx">4</span>510</div>
+        <div class="cell"><span class="idx">5</span>105</div>
+        <div class="cell"><span class="idx">6</span>360</div>
+      </div>
+      <p class="small-note">
+        Correspondencia: <code>420</code> Cacao Fino (35), <code>115</code> Cafe Arabe (50),
+        <code>780</code> Camaron Entero (20), <code>230</code> Atun Lomo (40),
+        <code>510</code> Banano Export (80), <code>105</code> Maiz Duro (65),
+        <code>360</code> Yuca Fresca (25).
+      </p>
+    </section>
+
+    <section id="todo1" class="card">
+      <h2><span class="badge">TODO 1</span> Ordenamiento con Selection Sort</h2>
+      <p>
+        El método <code>ordenarPorCodigo(LoteProducto[] catalogo)</code> aplica el algoritmo
+        <strong>Selection Sort (ordenamiento por selección)</strong>. Su idea es muy sencilla:
+        en cada pasada busca el lote con el código más pequeño dentro de la parte todavía desordenada
+        del arreglo y lo intercambia con la primera posición de esa parte. Así, en cada vuelta queda
+        una posición más fijada y ordenada al inicio.
+      </p>
+
+      <h3>Código implementado en <code>OrganizadorCatalogo.java</code></h3>
+<pre><code>public void ordenarPorCodigo(LoteProducto[] catalogo) {
+    if (catalogo == null) {
+        return;
+    }
+    for (int i = 0; i &lt; catalogo.length - 1; i++) {
+        int posMenor = i;
+        for (int j = i + 1; j &lt; catalogo.length; j++) {
+            if (catalogo[j].compareTo(catalogo[posMenor]) &lt; 0) {
+                posMenor = j;
+            }
+        }
+        LoteProducto temporal = catalogo[i];
+        catalogo[i] = catalogo[posMenor];
+        catalogo[posMenor] = temporal;
+    }
+}</code></pre>
+
+      <h3>Explicación guiada paso a paso</h3>
+      <ol class="steps-list">
+        <li>
+          <strong>Validación inicial (<code>catalogo == null</code>):</strong> evita errores
+          (<code>NullPointerException</code>) si alguien llama al método sin un arreglo válido.
+        </li>
+        <li>
+          <strong>Bucle externo (<code>i</code> de <code>0</code> a <code>n - 2</code>):</strong>
+          marca la posición que queremos llenar en esta pasada. Como <code>n = 7</code>, hace
+          <strong>6 pasadas</strong> (<code>i = 0, 1, 2, 3, 4, 5</code>). El último elemento
+          (índice <code>6</code>) queda ordenado automáticamente al final.
+        </li>
+        <li>
+          <strong>Suposición inicial (<code>posMenor = i</code>):</strong> antes de revisar el resto
+          del arreglo, el algoritmo asume temporalmente que el código más pequeño está en <code>i</code>.
+        </li>
+        <li>
+          <strong>Bucle interno (<code>j</code> de <code>i + 1</code> a <code>n - 1</code>):</strong>
+          recorre la parte no ordenada comparando con <code>compareTo(...)</code>. Si encuentra un
+          lote con código menor que <code>catalogo[posMenor]</code> (resultado <code>&lt; 0</code>),
+          actualiza <code>posMenor = j</code>.
+        </li>
+        <li>
+          <strong>Intercambio con variable auxiliar (<code>temporal</code>):</strong> al terminar el
+          bucle interno, cambia de lugar <code>catalogo[i]</code> y <code>catalogo[posMenor]</code>.
+        </li>
+      </ol>
+
+      <div class="callout callout-warn">
+        <strong>Detalle fiel del código:</strong> el intercambio se ejecuta en <em>todas</em> las pasadas,
+        sin comprobar <code>if (posMenor != i)</code>. Cuando el menor ya estaba en su lugar
+        (pasadas 2 y 6), el código realiza un <strong>autointercambio</strong> (copia el lote sobre
+        su misma posición), por lo que el orden visual no cambia.
+      </div>
+
+      <h3>Traza del arreglo de códigos después de cada pasada</h3>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch sorted"></span> Parte ya ordenada (hasta <code>i</code>)</span>
+        <span class="legend-item"><span class="swatch swap"></span> Posiciones intercambiadas en esta pasada</span>
+        <span class="legend-item"><span class="swatch self"></span> Autointercambio (<code>posMenor == i</code>)</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pasada</th>
+              <th>Búsqueda del menor</th>
+              <th>Intercambio realizado</th>
+              <th>Arreglo de códigos al terminar la pasada</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Inicial</strong></td>
+              <td>Sin pasadas aún</td>
+              <td>—</td>
+              <td>
+                <div class="array-row">
+                  <div class="cell"><span class="idx">0</span>420</div>
+                  <div class="cell"><span class="idx">1</span>115</div>
+                  <div class="cell"><span class="idx">2</span>780</div>
+                  <div class="cell"><span class="idx">3</span>230</div>
+                  <div class="cell"><span class="idx">4</span>510</div>
+                  <div class="cell"><span class="idx">5</span>105</div>
+                  <div class="cell"><span class="idx">6</span>360</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>1</strong><br><code>i = 0</code></td>
+              <td>Compara índices <code>1..6</code> (6 comp.)<br><code>posMenor = 5</code> (código <code>105</code>)</td>
+              <td><span class="tag-swap">idx 0 ↔ idx 5</span><br><code>420</code> ↔ <code>105</code></td>
+              <td>
+                <div class="array-row">
+                  <div class="cell swapped"><span class="idx">0</span>105</div>
+                  <div class="cell"><span class="idx">1</span>115</div>
+                  <div class="cell"><span class="idx">2</span>780</div>
+                  <div class="cell"><span class="idx">3</span>230</div>
+                  <div class="cell"><span class="idx">4</span>510</div>
+                  <div class="cell swapped"><span class="idx">5</span>420</div>
+                  <div class="cell"><span class="idx">6</span>360</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>2</strong><br><code>i = 1</code></td>
+              <td>Compara índices <code>2..6</code> (5 comp.)<br><code>posMenor = 1</code> (código <code>115</code>)</td>
+              <td><span class="tag-self">idx 1 ↔ idx 1</span><br><code>115</code> consigo mismo</td>
+              <td>
+                <div class="array-row">
+                  <div class="cell sorted"><span class="idx">0</span>105</div>
+                  <div class="cell self-swapped"><span class="idx">1</span>115</div>
+                  <div class="cell"><span class="idx">2</span>780</div>
+                  <div class="cell"><span class="idx">3</span>230</div>
+                  <div class="cell"><span class="idx">4</span>510</div>
+                  <div class="cell"><span class="idx">5</span>420</div>
+                  <div class="cell"><span class="idx">6</span>360</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>3</strong><br><code>i = 2</code></td>
+              <td>Compara índices <code>3..6</code> (4 comp.)<br><code>posMenor = 3</code> (código <code>230</code>)</td>
+              <td><span class="tag-swap">idx 2 ↔ idx 3</span><br><code>780</code> ↔ <code>230</code></td>
+              <td>
+                <div class="array-row">
+                  <div class="cell sorted"><span class="idx">0</span>105</div>
+                  <div class="cell sorted"><span class="idx">1</span>115</div>
+                  <div class="cell swapped"><span class="idx">2</span>230</div>
+                  <div class="cell swapped"><span class="idx">3</span>780</div>
+                  <div class="cell"><span class="idx">4</span>510</div>
+                  <div class="cell"><span class="idx">5</span>420</div>
+                  <div class="cell"><span class="idx">6</span>360</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>4</strong><br><code>i = 3</code></td>
+              <td>Compara índices <code>4..6</code> (3 comp.)<br><code>posMenor = 6</code> (código <code>360</code>)</td>
+              <td><span class="tag-swap">idx 3 ↔ idx 6</span><br><code>780</code> ↔ <code>360</code></td>
+              <td>
+                <div class="array-row">
+                  <div class="cell sorted"><span class="idx">0</span>105</div>
+                  <div class="cell sorted"><span class="idx">1</span>115</div>
+                  <div class="cell sorted"><span class="idx">2</span>230</div>
+                  <div class="cell swapped"><span class="idx">3</span>360</div>
+                  <div class="cell"><span class="idx">4</span>510</div>
+                  <div class="cell"><span class="idx">5</span>420</div>
+                  <div class="cell swapped"><span class="idx">6</span>780</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>5</strong><br><code>i = 4</code></td>
+              <td>Compara índices <code>5..6</code> (2 comp.)<br><code>posMenor = 5</code> (código <code>420</code>)</td>
+              <td><span class="tag-swap">idx 4 ↔ idx 5</span><br><code>510</code> ↔ <code>420</code></td>
+              <td>
+                <div class="array-row">
+                  <div class="cell sorted"><span class="idx">0</span>105</div>
+                  <div class="cell sorted"><span class="idx">1</span>115</div>
+                  <div class="cell sorted"><span class="idx">2</span>230</div>
+                  <div class="cell sorted"><span class="idx">3</span>360</div>
+                  <div class="cell swapped"><span class="idx">4</span>420</div>
+                  <div class="cell swapped"><span class="idx">5</span>510</div>
+                  <div class="cell"><span class="idx">6</span>780</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>6</strong><br><code>i = 5</code></td>
+              <td>Compara índice <code>6</code> (1 comp.)<br><code>posMenor = 5</code> (código <code>510</code>)</td>
+              <td><span class="tag-self">idx 5 ↔ idx 5</span><br><code>510</code> consigo mismo</td>
+              <td>
+                <div class="array-row">
+                  <div class="cell sorted"><span class="idx">0</span>105</div>
+                  <div class="cell sorted"><span class="idx">1</span>115</div>
+                  <div class="cell sorted"><span class="idx">2</span>230</div>
+                  <div class="cell sorted"><span class="idx">3</span>360</div>
+                  <div class="cell sorted"><span class="idx">4</span>420</div>
+                  <div class="cell sorted"><span class="idx">5</span>510</div>
+                  <div class="cell sorted"><span class="idx">6</span>780</div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small-note">
+        Resumen: <code>6 + 5 + 4 + 3 + 2 + 1 = 21</code> comparaciones totales y <code>6</code> ejecuciones de intercambio
+        (<code>4</code> con elementos distintos y <code>2</code> autointercambios).
+      </p>
+    </section>
+
+    <section id="todo2" class="card">
+      <h2><span class="badge">TODO 2</span> Búsqueda binaria</h2>
+      <p>
+        El método <code>buscarPorCodigoBinaria(LoteProducto[] catalogoOrdenado, int codigoBuscado)</code>
+        aprovecha que el arreglo ya está ordenado de menor a mayor por <code>codigo</code>.
+        En lugar de revisar uno por uno desde el principio, inspecciona siempre el elemento central
+        del rango activo <code>[inicio, fin]</code> y descarta la mitad donde es imposible que esté el valor.
+      </p>
+
+      <h3>Código implementado en <code>OrganizadorCatalogo.java</code></h3>
+<pre><code>public int buscarPorCodigoBinaria(LoteProducto[] catalogoOrdenado, int codigoBuscado) {
+    if (catalogoOrdenado == null) {
+        return -1;
+    }
+    int inicio = 0;
+    int fin = catalogoOrdenado.length - 1;
+    while (inicio &lt;= fin) {
+        int medio = inicio + (fin - inicio) / 2;
+        int codigoMedio = catalogoOrdenado[medio].getCodigo();
+        if (codigoMedio == codigoBuscado) {
+            return medio;
+        }
+        if (codigoMedio &lt; codigoBuscado) {
+            inicio = medio + 1;
+        } else {
+            fin = medio - 1;
+        }
+    }
+    return -1;
+}</code></pre>
+
+      <div class="callout">
+        <strong>¿Por qué usar <code>inicio + (fin - inicio) / 2</code>?</strong>
+        Matemáticamente da el mismo índice entero que <code>(inicio + fin) / 2</code>, pero evita
+        un posible desbordamiento de enteros (<em>overflow</em>) cuando <code>inicio</code> y
+        <code>fin</code> son números muy grandes.
+      </div>
+
+      <h3>Lógica del ciclo <code>while (inicio &lt;= fin)</code></h3>
+      <ul class="steps-list">
+        <li>Si <code>codigoMedio == codigoBuscado</code>: encontramos el lote y retornamos <code>medio</code>.</li>
+        <li>Si <code>codigoMedio &lt; codigoBuscado</code>: el buscado debe estar a la derecha, así que movemos <code>inicio = medio + 1</code>.</li>
+        <li>En caso contrario (<code>codigoMedio &gt; codigoBuscado</code>): el buscado debe estar a la izquierda, así que movemos <code>fin = medio - 1</code>.</li>
+        <li>Si <code>inicio</code> supera a <code>fin</code>, el rango quedó vacío y el método retorna <code>-1</code>.</li>
+      </ul>
+
+      <div class="legend">
+        <span class="legend-item"><span class="swatch mid"></span> Elemento <code>medio</code> evaluado</span>
+        <span class="legend-item"><span class="swatch found"></span> Coincidencia exacta</span>
+        <span class="legend-item"><span class="swatch discard"></span> Posiciones ya descartadas</span>
+      </div>
+
+      <h3>Traza 1: búsqueda de <code>codigoExistente = 360</code></h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Iteración</th>
+              <th><code>inicio</code></th>
+              <th><code>fin</code></th>
+              <th><code>medio</code></th>
+              <th><code>catalogoOrdenado[medio]</code></th>
+              <th>Comparación y acción</th>
+              <th>Rango activo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1</strong></td>
+              <td><code>0</code></td>
+              <td><code>6</code></td>
+              <td><code>3</code></td>
+              <td><code>360</code> (Yuca Fresca)</td>
+              <td><code>360 == 360</code> → <span class="tag-found">Retorna 3</span></td>
+              <td>
+                <div class="array-row">
+                  <div class="cell"><span class="idx">0</span>105</div>
+                  <div class="cell"><span class="idx">1</span>115</div>
+                  <div class="cell"><span class="idx">2</span>230</div>
+                  <div class="cell found"><span class="idx">3</span>360</div>
+                  <div class="cell"><span class="idx">4</span>420</div>
+                  <div class="cell"><span class="idx">5</span>510</div>
+                  <div class="cell"><span class="idx">6</span>780</div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small-note">
+        Resultado: <code>360</code> coincide justo en el primer punto medio (<strong>1 iteración</strong>).
+      </p>
+
+      <h3>Traza 2: búsqueda de <code>codigoAusente = 999</code></h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Iteración</th>
+              <th><code>inicio</code></th>
+              <th><code>fin</code></th>
+              <th><code>medio</code></th>
+              <th><code>catalogoOrdenado[medio]</code></th>
+              <th>Comparación y acción</th>
+              <th>Rango activo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1</strong></td>
+              <td><code>0</code></td>
+              <td><code>6</code></td>
+              <td><code>3</code></td>
+              <td><code>360</code></td>
+              <td><code>360 &lt; 999</code> → <code>inicio = 3 + 1 = 4</code></td>
+              <td>
+                <div class="array-row">
+                  <div class="cell"><span class="idx">0</span>105</div>
+                  <div class="cell"><span class="idx">1</span>115</div>
+                  <div class="cell"><span class="idx">2</span>230</div>
+                  <div class="cell mid"><span class="idx">3</span>360</div>
+                  <div class="cell"><span class="idx">4</span>420</div>
+                  <div class="cell"><span class="idx">5</span>510</div>
+                  <div class="cell"><span class="idx">6</span>780</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>2</strong></td>
+              <td><code>4</code></td>
+              <td><code>6</code></td>
+              <td><code>5</code></td>
+              <td><code>510</code></td>
+              <td><code>510 &lt; 999</code> → <code>inicio = 5 + 1 = 6</code></td>
+              <td>
+                <div class="array-row">
+                  <div class="cell discard"><span class="idx">0</span>105</div>
+                  <div class="cell discard"><span class="idx">1</span>115</div>
+                  <div class="cell discard"><span class="idx">2</span>230</div>
+                  <div class="cell discard"><span class="idx">3</span>360</div>
+                  <div class="cell"><span class="idx">4</span>420</div>
+                  <div class="cell mid"><span class="idx">5</span>510</div>
+                  <div class="cell"><span class="idx">6</span>780</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>3</strong></td>
+              <td><code>6</code></td>
+              <td><code>6</code></td>
+              <td><code>6</code></td>
+              <td><code>780</code></td>
+              <td><code>780 &lt; 999</code> → <code>inicio = 6 + 1 = 7</code></td>
+              <td>
+                <div class="array-row">
+                  <div class="cell discard"><span class="idx">0</span>105</div>
+                  <div class="cell discard"><span class="idx">1</span>115</div>
+                  <div class="cell discard"><span class="idx">2</span>230</div>
+                  <div class="cell discard"><span class="idx">3</span>360</div>
+                  <div class="cell discard"><span class="idx">4</span>420</div>
+                  <div class="cell discard"><span class="idx">5</span>510</div>
+                  <div class="cell mid"><span class="idx">6</span>780</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Fin</strong></td>
+              <td><code>7</code></td>
+              <td><code>6</code></td>
+              <td>—</td>
+              <td>—</td>
+              <td><code>7 &lt;= 6</code> es falso → <span class="tag-miss">Retorna -1</span></td>
+              <td>
+                <div class="array-row">
+                  <div class="cell discard"><span class="idx">0</span>105</div>
+                  <div class="cell discard"><span class="idx">1</span>115</div>
+                  <div class="cell discard"><span class="idx">2</span>230</div>
+                  <div class="cell discard"><span class="idx">3</span>360</div>
+                  <div class="cell discard"><span class="idx">4</span>420</div>
+                  <div class="cell discard"><span class="idx">5</span>510</div>
+                  <div class="cell discard"><span class="idx">6</span>780</div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small-note">
+        Resultado: tras <strong>3 iteraciones</strong> se descartan los 7 elementos y el método devuelve <code>-1</code>
+        (el código <code>999</code> no existe en el catálogo).
+      </p>
+    </section>
+
+    <section id="complejidad" class="card">
+      <h2>Cuadro comparativo de complejidad</h2>
+      <p>
+        Ambos métodos trabajan con memoria adicional constante (<code>O(1)</code>), pero su tiempo
+        de ejecución crece de forma muy distinta al aumentar el tamaño del catálogo (<code>n</code>).
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Algoritmo</th>
+              <th>Temporal · Mejor caso</th>
+              <th>Temporal · Peor caso</th>
+              <th>Espacial</th>
+              <th>Explicación breve</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Selection Sort</strong><br><code>ordenarPorCodigo</code></td>
+              <td><code>O(n²)</code></td>
+              <td><code>O(n²)</code></td>
+              <td><code>O(1)</code></td>
+              <td>
+                Incluso si el arreglo ya estuviera ordenado, siempre revisa todos los pares
+                con los dos ciclos anidados: hace <code>n(n - 1) / 2</code> comparaciones.
+                Solo usa variables locales (<code>i</code>, <code>posMenor</code>, <code>j</code>, <code>temporal</code>).
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Búsqueda binaria</strong><br><code>buscarPorCodigoBinaria</code></td>
+              <td><code>O(1)</code></td>
+              <td><code>O(log n)</code></td>
+              <td><code>O(1)</code></td>
+              <td>
+                En el mejor caso acierta en el primer <code>medio</code> (como con <code>360</code>).
+                En el peor caso divide el rango a la mitad en cada paso hasta agotarlo (como con <code>999</code>,
+                3 pasos para <code>n = 7</code>). Al ser iterativa, no apila llamadas recursivas.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="consola" class="card">
+      <h2>Salida verificada en consola</h2>
+      <p>
+        Resultado exacto obtenido al compilar y ejecutar el proyecto sin modificar los archivos en <code>src/</code>:
+      </p>
+      <div class="console-header">
+        <span>javac -encoding UTF-8 -d bin src/*.java &amp;&amp; java -cp bin AppEvaluacionEdaU3</span>
+        <span>Salida real</span>
+      </div>
+<pre class="console-body"><code>Catalogo procesado:
+Lote{codigo=105, nombre='Maiz Duro', stock=65}
+Lote{codigo=115, nombre='Cafe Arabe', stock=50}
+Lote{codigo=230, nombre='Atun Lomo', stock=40}
+Lote{codigo=360, nombre='Yuca Fresca', stock=25}
+Lote{codigo=420, nombre='Cacao Fino', stock=35}
+Lote{codigo=510, nombre='Banano Export', stock=80}
+Lote{codigo=780, nombre='Camaron Entero', stock=20}
+Busqueda codigo 360: indice 3
+Busqueda codigo 999: indice -1</code></pre>
+
+      <h3>Comprobación rápida de coincidencia</h3>
+      <ul class="steps-list">
+        <li>El orden final de códigos (<code>105, 115, 230, 360, 420, 510, 780</code>) coincide exactamente con el arreglo al cierre de la pasada 6 del TODO 1.</li>
+        <li>La búsqueda de <code>360</code> imprime <code>indice 3</code>, igual que la iteración 1 de la Traza 1.</li>
+        <li>La búsqueda de <code>999</code> imprime <code>indice -1</code>, igual que el cierre tras 3 iteraciones en la Traza 2.</li>
+      </ul>
+    </section>
+
+    <footer>
+      Documento HTML autocontenido (CSS integrado, sin librerías externas) generado a partir de
+      <code>src/OrganizadorCatalogo.java</code> y <code>src/AppEvaluacionEdaU3.java</code>.
+    </footer>
+  </div>
+</body>
+</html>
